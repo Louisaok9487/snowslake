@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SnowSlake - Data Cloud</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .sidebar-item-active { background-color: #E6F2FF; color: #1068E2; border-left: 3px solid #1068E2; }
+        .sidebar-item:hover:not(.sidebar-item-active) { background-color: #F3F4F6; }
+        
+        /* Custom scrollbar to match sleek UI */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #D1D5DB; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #9CA3AF; }
+        
+        /* Mimic Snowflake's specific blue button style */
+        .snow-btn-primary { background-color: #1068E2; transition: background-color 0.2s; }
+        .snow-btn-primary:hover { background-color: #0c56b8; }
+
+        /* Animation for AI Chat */
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .msg-anim { animation: fadeIn 0.3s ease-out forwards; }
+    </style>
+</head>
+<body class="bg-white text-slate-800 h-screen flex overflow-hidden selection:bg-blue-100">
+
+    <!-- PRIMARY SIDEBAR (Far Left) -->
+    <div class="w-[240px] flex-shrink-0 border-r border-gray-200 flex flex-col bg-white h-full z-20">
+        <!-- Header / Logo -->
+        <div class="h-16 flex items-center px-4 border-b border-transparent">
+            <div class="flex items-center gap-2 cursor-pointer">
+                <!-- Custom Logo for SnowSlake -->
+                <div class="text-[#1068E2]">
+                    <i data-lucide="snowflake" class="w-7 h-7"></i>
+                </div>
+                <span class="font-bold text-lg tracking-tight text-slate-700">snowslake</span>
+                <i data-lucide="chevron-down" class="w-4 h-4 text-gray-400 ml-1"></i>
+            </div>
+            <div class="ml-auto">
+                <i data-lucide="arrow-left-to-line" class="w-4 h-4 text-gray-400 cursor-pointer hover:text-gray-600"></i>
+            </div>
+        </div>
+
+        <!-- Home / Create / Search -->
+        <div class="px-3 pb-4">
+            <div class="flex justify-between items-center mt-2 px-2 text-gray-500">
+                <div class="p-2 hover:bg-gray-100 rounded-md cursor-pointer transition"><i data-lucide="home" class="w-5 h-5"></i></div>
+                <div class="p-2 hover:bg-gray-100 rounded-md cursor-pointer transition"><i data-lucide="plus" class="w-5 h-5"></i></div>
+                <div class="p-2 hover:bg-gray-100 rounded-md cursor-pointer transition"><i data-lucide="search" class="w-5 h-5"></i></div>
+            </div>
+        </div>
+
+        <!-- Scrollable Navigation -->
+        <div class="flex-1 overflow-y-auto px-2 space-y-0.5 text-[14px] font-medium text-gray-600">
+            
+            <div class="px-3 py-2 text-xs font-semibold text-gray-400 uppercase tracking-wider mt-2">Work with data</div>
+            
+            <a href="#" class="sidebar-item flex items-center gap-3 px-3 py-2 rounded-md transition" onclick="switchView('projects')">
+                <i data-lucide="folder-open" class="w-4 h-4"></i> Projects
+            </a>
+            <a href="#" class="sidebar-item flex items-center gap-3 px-3 py-2 rounded-md transition" onclick="switchView('worksheet')">
+                <i data-lucide="code" class="w-4 h-4"></i> Worksheet
+            </a>
+            <a href="#" class="sidebar-item flex items-center gap-3 px-3 py-2 rounded-md transition" onclick="switchView('ingestion')">
+                <i data-lucide="cloud-upload" class="w-4 h-4"></i> Ingestion
+            </a>
+            <a href="#" class="sidebar-item flex items-center gap-3 px-3 py-2 rounded-md transition" onclick="switchView('transformation')">
+                <i data-lucide="workflow" class="w-4 h-4"></i> Transformation
+            </a>
+            <a href="#" id="nav-ai" class="sidebar-item flex items-center gap-3 px-3 py-2 rounded-md transition group" onclick="switchView('cortex')">
+                <i data-lucide="sparkles" class="w-4 h-4 group-hover:text-purple-500 transition-colors"></i> AI & ML
+            </a>
+            <a href="#" class="sidebar-item flex items-center gap-3 px-3 py-2 rounded-md transition" onclick="switchView('monitoring')">
+                <i data-lucide="activity" class="w-4 h-4"></i> Monitoring
+            </a>
+            <a href="#" class="sidebar-item flex items-center gap-3 px-3 py-2 rounded-md transition" onclick="switchView('marketplace')">
+                <i data-lucide="store" class="w-4 h-4"></i> Marketplace
+            </a>
+
+            <div class="px-3 py-2 text-xs font-semibold text-gray-400 uppercase tracking-wider mt-4">Horizon Catalog</div>
+            
+            <a href="#" id="nav-catalog" class="sidebar-item sidebar-item-active flex items-center gap-3 px-3 py-2 rounded-md transition" onclick="switchView('catalog')">
+                <i data-lucide="database" class="w-4 h-4"></i> Catalog
+            </a>
+            <a href="#" class="sidebar-item flex items-center gap-3 px-3 py-2 rounded-md transition" onclick="switchView('data-sharing')">
+                <i data-lucide="share-2" class="w-4 h-4"></i> Data sharing
+            </a>
+            <a href="#" class="sidebar-item flex items-center gap-3 px-3 py-2 rounded-md transition" onclick="switchView('governance')">
+                <i data-lucide="shield-check" class="w-4 h-4"></i> Governance & security
+            </a>
+
+            <div class="px-3 py-2 text-xs font-semibold text-gray-400 uppercase tracking-wider mt-4">Manage</div>
+            
+            <a href="#" id="nav-compute" class="sidebar-item flex items-center gap-3 px-3 py-2 rounded-md transition" onclick="switchView('compute')">
+                <i data-lucide="zap" class="w-4 h-4"></i> Compute
+            </a>
+            <a href="#" class="sidebar-item flex items-center gap-3 px-3 py-2 rounded-md transition" onclick="switchView('admin')">
+                <i data-lucide="settings" class="w-4 h-4"></i> Admin
+            </a>
+        </div>
+
+        <!-- Bottom User / Credits -->
+        <div class="mt-auto border-t border-gray-200 p-4">
+            <div class="bg-gray-50 rounded-lg p-3 border border-gray-100 mb-3">
+                <div class="flex justify-between items-center mb-1">
+                    <span id="credit-text" class="text-xs font-bold text-gray-700">$400 <span class="font-normal text-gray-500">credits left</span></span>
+                    <i data-lucide="info" class="w-3 h-3 text-gray-400"></i>
+                </div>
+                <div class="w-full bg-gray-200 h-1 rounded-full mb-1">
+                    <div id="credit-bar" class="bg-blue-600 h-1 rounded-full" style="width: 100%"></div>
+                </div>
+                <div class="text-[10px] text-gray-500 mb-2">Trial ends in 29 days</div>
+                <button class="w-full snow-btn-primary text-white text-xs font-medium py-1.5 rounded transition">Upgrade</button>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <div class="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center text-xs font-bold text-gray-600 border border-gray-300">LL</div>
+                <div class="flex flex-col overflow-hidden">
+                    <span class="text-xs font-bold text-gray-800 truncate">louis lan</span>
+                    <span class="text-[10px] text-gray-500 uppercase truncate">ACCOUNTADMIN</span>
+                </div>
+                <i data-lucide="bell" class="w-4 h-4 text-gray-400 ml-auto cursor-pointer"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN CONTENT CONTAINER -->
+    <div id="main-content-container" class="flex-1 flex h-full">
+
+        <!-- All views (Only one is visible at a time) -->
+
+        <!-- VIEW: CATALOG (Default - Matches Image) -->
+        <div id="view-catalog" class="w-full flex h-full">
+            
+            <!-- SECONDARY SIDEBAR (Database Explorer) -->
+            <div class="w-[280px] flex-shrink-0 border-r border-gray-200 flex flex-col bg-white h-full">
+                <div class="h-16 flex flex-col justify-center px-4 border-b border-transparent">
+                    <h1 class="font-bold text-lg text-gray-800 leading-tight">Database Explorer</h1>
+                    <div class="flex items-center gap-1 text-[#1068E2] text-xs font-bold tracking-wide">
+                        <i data-lucide="layout-grid" class="w-3 h-3"></i> HORIZON CATALOG
+                    </div>
+                </div>
+
+                <!-- Tabs -->
+                <div class="px-4 border-b border-gray-200">
+                    <div class="flex gap-6">
+                        <button class="pb-3 border-b-2 border-[#1068E2] text-[#1068E2] font-semibold text-sm">Databases</button>
+                        <!-- Other hidden tabs implied -->
+                    </div>
+                </div>
+
+                <!-- Search & Tree -->
+                <div class="p-3">
+                    <div class="relative mb-4">
+                        <i data-lucide="search" class="absolute left-2.5 top-2 w-4 h-4 text-gray-400"></i>
+                        <input type="text" placeholder="Search" class="w-full pl-9 pr-8 py-1.5 text-sm border border-gray-200 rounded-md focus:outline-none focus:border-blue-400">
+                        <i data-lucide="rotate-cw" class="absolute right-2.5 top-2 w-4 h-4 text-gray-400 cursor-pointer"></i>
+                    </div>
+
+                    <!-- Tree View -->
+                    <div class="space-y-1 text-sm text-gray-600">
+                        <!-- Item 1 -->
+                        <div class="flex items-center gap-2 p-1.5 hover:bg-gray-100 rounded cursor-pointer group">
+                            <i data-lucide="chevron-right" class="w-4 h-4 text-gray-400"></i>
+                            <i data-lucide="hexagon" class="w-4 h-4 text-gray-400 group-hover:text-blue-500"></i>
+                            <span class="truncate">SNOWFLAKE</span>
+                        </div>
+                        <!-- Item 2 -->
+                        <div class="flex items-center gap-2 p-1.5 hover:bg-gray-100 rounded cursor-pointer group">
+                            <i data-lucide="chevron-right" class="w-4 h-4 text-gray-400"></i>
+                            <i data-lucide="database" class="w-4 h-4 text-gray-400 group-hover:text-blue-500"></i>
+                            <span class="truncate">SNOWFLAKE_LEARNING_DB</span>
+                        </div>
+                        <!-- Item 3 -->
+                        <div class="flex items-center gap-2 p-1.5 hover:bg-gray-100 rounded cursor-pointer group">
+                            <i data-lucide="chevron-right" class="w-4 h-4 text-gray-400"></i>
+                            <i data-lucide="database-zap" class="w-4 h-4 text-gray-400 group-hover:text-blue-500"></i>
+                            <span class="truncate">SNOWFLAKE_SAMPLE_DATA</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MAIN CONTENT (Database List) -->
+            <div class="flex-1 flex flex-col bg-white overflow-hidden">
+                <!-- Header -->
+                <div class="h-20 flex items-center justify-between px-8 border-b border-gray-200">
+                    <h2 class="text-xl font-bold text-gray-800">Databases</h2>
+                    <button class="snow-btn-primary text-white text-sm font-semibold px-4 py-2 rounded-md shadow-sm flex items-center gap-2">
+                        <i data-lucide="plus" class="w-4 h-4"></i> Database
+                    </button>
+                </div>
+
+                <!-- Content -->
+                <div class="p-8 overflow-y-auto">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="font-bold text-base text-gray-800">3 Databases</h3>
+                        <div class="flex gap-2">
+                            <div class="flex items-center border border-gray-300 rounded-md px-2 py-1 bg-white">
+                                <i data-lucide="search" class="w-4 h-4 text-gray-400 mr-2"></i>
+                                <input type="text" placeholder="Search" class="text-sm outline-none w-24">
+                            </div>
+                            <div class="flex items-center border border-gray-300 rounded-md px-2 py-1 bg-white text-sm text-gray-600">
+                                <span class="text-gray-400 mr-2">Source</span>
+                                <span class="font-medium text-gray-800">All</span>
+                            </div>
+                            <button class="p-1.5 border border-gray-300 rounded-md hover:bg-gray-50"><i data-lucide="rotate-cw" class="w-4 h-4 text-gray-500"></i></button>
+                        </div>
+                    </div>
+
+                    <!-- Table -->
+                    <div class="w-full border-t border-gray-200">
+                        <table class="w-full text-left text-sm">
+                            <thead>
+                                <tr class="text-xs font-bold text-gray-500 uppercase border-b border-gray-200">
+                                    <th class="py-3 pr-4 cursor-pointer hover:text-gray-700 group">
+                                        NAME <i data-lucide="arrow-up" class="w-3 h-3 inline ml-1 text-blue-600"></i>
+                                    </th>
+                                    <th class="py-3 px-4">SOURCE</th>
+                                    <th class="py-3 px-4">OWNER</th>
+                                    <th class="py-3 px-4">CREATED</th>
+                                    <th class="py-3 px-4"></th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-100 text-gray-700">
+                                <!-- Row 1 -->
+                                <tr class="hover:bg-gray-50 transition group">
+                                    <td class="py-3 pr-4 font-medium flex items-center gap-3">
+                                        <i data-lucide="hexagon" class="w-4 h-4 text-gray-400"></i>
+                                        SNOWFLAKE
+                                    </td>
+                                    <td class="py-3 px-4">Share</td>
+                                    <td class="py-3 px-4 text-gray-400">—</td>
+                                    <td class="py-3 px-4 text-gray-500">5 hours ago <i data-lucide="arrow-up-down" class="w-3 h-3 inline opacity-0 group-hover:opacity-50"></i></td>
+                                    <td class="py-3 px-4 text-right">
+                                        <button class="p-1 hover:bg-gray-200 rounded"><i data-lucide="more-horizontal" class="w-4 h-4 text-gray-400"></i></button>
+                                    </td>
+                                </tr>
+                                <!-- Row 2 -->
+                                <tr class="hover:bg-gray-50 transition group">
+                                    <td class="py-3 pr-4 font-medium flex items-center gap-3">
+                                        <i data-lucide="database" class="w-4 h-4 text-gray-400"></i>
+                                        SNOWFLAKE_LEARNING_DB
+                                    </td>
+                                    <td class="py-3 px-4">Local</td>
+                                    <td class="py-3 px-4 flex items-center gap-2">
+                                        <div class="w-5 h-5 rounded bg-gray-200 flex items-center justify-center text-[10px] text-gray-600 font-bold"><i data-lucide="user" class="w-3 h-3"></i></div>
+                                        ACCOUNTADMIN
+                                    </td>
+                                    <td class="py-3 px-4 text-gray-500">5 hours ago <i data-lucide="arrow-up-down" class="w-3 h-3 inline opacity-0 group-hover:opacity-50"></i></td>
+                                    <td class="py-3 px-4 text-right flex justify-end gap-2">
+                                        <button class="p-1 hover:bg-gray-200 rounded"><i data-lucide="message-square" class="w-4 h-4 text-gray-400"></i></button>
+                                        <button class="p-1 hover:bg-gray-200 rounded"><i data-lucide="more-horizontal" class="w-4 h-4 text-gray-400"></i></button>
+                                    </td>
+                                </tr>
+                                <!-- Row 3 -->
+                                <tr class="hover:bg-gray-50 transition group">
+                                    <td class="py-3 pr-4 font-medium flex items-center gap-3">
+                                        <i data-lucide="database-zap" class="w-4 h-4 text-gray-400"></i>
+                                        SNOWFLAKE_SAMPLE_DATA
+                                    </td>
+                                    <td class="py-3 px-4">Share</td>
+                                    <td class="py-3 px-4 flex items-center gap-2">
+                                        <div class="w-5 h-5 rounded bg-gray-200 flex items-center justify-center text-[10px] text-gray-600 font-bold"><i data-lucide="user" class="w-3 h-3"></i></div>
+                                        ACCOUNTADMIN
+                                    </td>
+                                    <td class="py-3 px-4 text-gray-500">5 hours ago <i data-lucide="arrow-up-down" class="w-3 h-3 inline opacity-0 group-hover:opacity-50"></i></td>
+                                    <td class="py-3 px-4 text-right flex justify-end gap-2">
+                                        <button class="p-1 hover:bg-gray-200 rounded"><i data-lucide="message-square" class="w-4 h-4 text-gray-400"></i></button>
+                                        <button class="p-1 hover:bg-gray-200 rounded"><i data-lucide="more-horizontal" class="w-4 h-4 text-gray-400"></i></button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- VIEW: CORTEX AI -->
+        <div id="view-cortex" class="hidden w-full flex h-full">
+            <!-- CORTEX SIDEBAR -->
+            <div class="w-[260px] flex-shrink-0 border-r border-gray-200 flex flex-col bg-slate-50 h-full">
+                <div class="h-16 flex items-center px-4 border-b border-gray-200 bg-white">
+                    <div class="flex items-center gap-2">
+                        <div class="bg-gradient-to-br from-blue-500 to-purple-600 text-white p-1 rounded">
+                            <i data-lucide="brain-circuit" class="w-4 h-4"></i>
+                        </div>
+                        <span class="font-bold text-gray-800">Cortex Studio</span>
+                    </div>
+                </div>
+                
+                <div class="p-3 space-y-1">
+                    <button class="w-full flex items-center gap-3 px-3 py-2 bg-white border border-gray-200 rounded-md shadow-sm text-sm font-medium hover:border-blue-300 transition text-left">
+                        <i data-lucide="plus-circle" class="w-4 h-4 text-blue-600"></i>
+                        New Chat
+                    </button>
+                </div>
+
+                <div class="px-4 py-2 text-xs font-semibold text-gray-400 uppercase tracking-wider mt-2">Recent Agents</div>
+                <div class="flex-1 overflow-y-auto px-2 space-y-0.5">
+                    <div class="flex items-center gap-2 px-3 py-2 text-sm text-gray-700 bg-white rounded-md shadow-sm border-l-4 border-blue-500 cursor-pointer">
+                        <i data-lucide="bot" class="w-4 h-4 text-blue-600"></i>
+                        <div class="truncate">Sales Forecasting Agent</div>
+                    </div>
+                    <div class="flex items-center gap-2 px-3 py-2 text-sm text-gray-600 hover:bg-gray-100 rounded-md cursor-pointer transition">
+                        <i data-lucide="file-text" class="w-4 h-4 text-gray-400"></i>
+                        <div class="truncate">Customer Churn Analysis</div>
+                    </div>
+                    <div class="flex items-center gap-2 px-3 py-2 text-sm text-gray-600 hover:bg-gray-100 rounded-md cursor-pointer transition">
+                        <i data-lucide="code" class="w-4 h-4 text-gray-400"></i>
+                        <div class="truncate">SQL Generator Helper</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CORTEX MAIN CHAT -->
+            <div class="flex-1 flex flex-col bg-white relative">
+                <!-- Header -->
+                <div class="h-16 border-b border-gray-200 flex items-center justify-between px-6 bg-white z-10">
+                    <div>
+                        <h2 class="font-bold text-gray-800 flex items-center gap-2">
+                            Sales Forecasting Agent
+                            <span class="bg-blue-100 text-blue-700 text-[10px] px-2 py-0.5 rounded-full uppercase tracking-wide">Cortex LLM</span>
+                        </h2>
+                        <p class="text-xs text-gray-500">Powered by llama3-70b-snowflake</p>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <button class="text-gray-500 hover:text-gray-700"><i data-lucide="share" class="w-4 h-4"></i></button>
+                        <button class="text-gray-500 hover:text-gray-700"><i data-lucide="more-horizontal" class="w-4 h-4"></i></button>
+                    </div>
+                </div>
+
+                <!-- Chat Area -->
+                <div id="chat-container" class="flex-1 overflow-y-auto p-6 space-y-6 bg-gray-50">
+                    <!-- Welcome Message -->
+                    <div class="flex gap-4 max-w-3xl mx-auto">
+                        <div class="w-8 h-8 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white shrink-0">
+                            <i data-lucide="bot" class="w-5 h-5"></i>
+                        </div>
+                        <div class="flex-1 space-y-2">
+                            <div class="font-semibold text-sm text-gray-900">Cortex Agent</div>
+                            <div class="text-sm text-gray-700 bg-white p-4 rounded-lg shadow-sm border border-gray-200">
+                                Hello Louis. I have access to your <span class="font-mono text-xs bg-gray-100 px-1 rounded">SNOWFLAKE_SAMPLE_DATA</span>. Try asking me to **summarise** a document, or ask about **sentiment** analysis.
+                            </div>
+                            <div class="flex gap-2 mt-2">
+                                <button class="text-xs bg-white border border-gray-200 px-3 py-1.5 rounded-full hover:border-blue-400 hover:text-blue-600 transition" onclick="fillPrompt('Can you show me how to summarise a text field using Cortex?')">Cortex Summarise Example</button>
+                                <button class="text-xs bg-white border border-gray-200 px-3 py-1.5 rounded-full hover:border-blue-400 hover:text-blue-600 transition" onclick="fillPrompt('What is the sentiment of the customer reviews?')">Cortex Sentiment Example</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Input Area -->
+                <div class="p-6 bg-white border-t border-gray-200">
+                    <div class="max-w-3xl mx-auto relative">
+                        <div class="absolute bottom-16 left-0 right-0 flex justify-center pb-2 opacity-0 transition-opacity duration-300" id="thinking-indicator">
+                            <div class="bg-blue-600 text-white text-xs px-3 py-1 rounded-full flex items-center gap-2 shadow-lg">
+                                <i data-lucide="loader-2" class="w-3 h-3 animate-spin"></i> Cortex is thinking...
+                            </div>
+                        </div>
+                        
+                        <div class="border border-gray-300 rounded-xl shadow-sm bg-white overflow-hidden focus-within:ring-2 focus-within:ring-blue-100 focus-within:border-blue-400 transition">
+                            <textarea id="chat-input" rows="2" placeholder="Ask Cortex about your data..." class="w-full px-4 py-3 text-sm resize-none outline-none text-gray-700"></textarea>
+                            <div class="bg-gray-50 px-2 py-2 flex justify-between items-center border-t border-gray-100">
+                                <div class="flex gap-1">
+                                    <button class="p-1.5 text-gray-400 hover:text-gray-600 hover:bg-gray-200 rounded transition"><i data-lucide="paperclip" class="w-4 h-4"></i></button>
+                                    <button class="p-1.5 text-gray-400 hover:text-gray-600 hover:bg-gray-200 rounded transition"><i data-lucide="mic" class="w-4 h-4"></i></button>
+                                </div>
+                                <button onclick="sendMessage()" class="bg-[#1068E2] hover:bg-blue-700 text-white p-1.5 rounded-md transition shadow-sm">
+                                    <i data-lucide="arrow-up" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="text-center mt-2">
+                            <span class="text-[10px] text-gray-400">Cortex may produce inaccurate results. Verify important information.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW: WORKSHEET -->
+        <div id="view-worksheet" class="hidden w-full flex flex-col h-full bg-gray-50">
+            <!-- Header -->
+            <div class="h-16 flex items-center justify-between px-6 border-b border-gray-200 bg-white">
+                <h2 class="text-xl font-bold text-gray-800 flex items-center gap-2">
+                    <i data-lucide="code" class="w-5 h-5 text-blue-600"></i> SQL Worksheet
+                </h2>
+                <div class="flex items-center gap-3">
+                    <select id="worksheet-warehouse-select" class="text-sm border border-gray-300 rounded-md px-3 py-1.5 focus:ring-blue-500 focus:border-blue-500">
+                        <option value="ANALYTICS_WH">ANALYTICS_WH (S)</option>
+                        <option value="REPORTING_WH">REPORTING_WH (M)</option>
+                    </select>
+                    <button onclick="runQuery()" class="snow-btn-primary text-white text-sm font-semibold px-4 py-1.5 rounded-md shadow-sm flex items-center gap-2">
+                        <i data-lucide="play" class="w-4 h-4"></i> Run
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Editor and Results Container -->
+            <div class="flex-1 flex flex-col overflow-hidden">
+                <!-- Editor Area (Placeholder for a better editor) -->
+                <div class="h-1/2 flex flex-col border-b border-gray-200 bg-white min-h-[150px]">
+                    <div class="p-3 text-xs font-semibold text-gray-600 border-b border-gray-100">Query Editor</div>
+                    <textarea id="sql-editor" class="flex-1 w-full p-4 font-mono text-sm resize-none outline-none bg-white text-gray-800" placeholder="Type your SQL query here... e.g. SELECT COUNT(*) FROM SNOWFLAKE_SAMPLE_DATA.TPCH_SF1.CUSTOMER;"></textarea>
+                </div>
+
+                <!-- Results Area -->
+                <div class="h-1/2 flex flex-col overflow-y-auto">
+                    <div class="p-3 text-xs font-semibold text-gray-600 border-b border-gray-200 sticky top-0 bg-gray-50 z-10">
+                        Query Results (<span id="query-time">0.000</span>s)
+                    </div>
+                    <div id="query-results" class="p-4 text-sm text-gray-700 space-y-4">
+                        <!-- Results will be injected here -->
+                        <div class="text-center text-gray-500 mt-8">Run a query to see the results.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW: COMPUTE -->
+        <div id="view-compute" class="hidden w-full flex flex-col h-full bg-white">
+            <!-- Header -->
+            <div class="h-20 flex items-center justify-between px-8 border-b border-gray-200">
+                <h2 class="text-xl font-bold text-gray-800">Virtual Warehouses</h2>
+                <button class="snow-btn-primary text-white text-sm font-semibold px-4 py-2 rounded-md shadow-sm flex items-center gap-2">
+                    <i data-lucide="plus" class="w-4 h-4"></i> Warehouse
+                </button>
+            </div>
+
+            <!-- Content -->
+            <div class="p-8 overflow-y-auto">
+                <h3 class="font-bold text-base text-gray-800 mb-4">2 Warehouses</h3>
+
+                <div id="warehouse-list" class="space-y-4">
+                    <!-- Warehouses will be rendered here via JS initially -->
+                </div>
+
+            </div>
+        </div>
+        
+        <!-- GENERIC VIEW TEMPLATE (For all remaining sections) -->
+        <div id="view-projects" class="hidden w-full flex flex-col h-full bg-gray-50">
+            <div class="h-16 flex items-center px-8 border-b border-gray-200 bg-white">
+                <h2 class="text-xl font-bold text-gray-800 flex items-center gap-2"><i data-lucide="folder-open" class="w-5 h-5 text-gray-500"></i> Projects</h2>
+            </div>
+            <div class="p-8 space-y-4">
+                <div class="text-sm text-gray-600">This area displays all your custom data apps, streams, and stored procedures grouped by initiative.</div>
+                <div class="p-6 bg-white rounded-lg shadow-sm border border-gray-200">
+                    <h4 class="font-semibold text-lg text-blue-700 mb-2">Q4 Sales Forecast App</h4>
+                    <p class="text-sm text-gray-600">A custom Streamlit application for executive-level sales projections. Last updated 2 days ago.</p>
+                    <button class="mt-3 text-xs snow-btn-primary text-white px-3 py-1.5 rounded">View Project</button>
+                </div>
+                <div class="p-6 bg-white rounded-lg shadow-sm border border-gray-200">
+                    <h4 class="font-semibold text-lg text-blue-700 mb-2">Customer 360 Pipeline</h4>
+                    <p class="text-sm text-gray-600">A series of tasks and stored procedures for merging CRM and web traffic data. In development.</p>
+                    <button class="mt-3 text-xs snow-btn-primary text-white px-3 py-1.5 rounded">Edit Tasks</button>
+                </div>
+            </div>
+        </div>
+        
+        <div id="view-ingestion" class="hidden w-full flex flex-col h-full bg-gray-50">
+            <div class="h-16 flex items-center px-8 border-b border-gray-200 bg-white">
+                <h2 class="text-xl font-bold text-gray-800 flex items-center gap-2"><i data-lucide="cloud-upload" class="w-5 h-5 text-gray-500"></i> Data Ingestion</h2>
+            </div>
+            <div class="p-8 space-y-4">
+                <div class="text-sm text-gray-600">Manage external data pipelines and file stages. Currently monitoring 3 data feeds.</div>
+                <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+                    <div class="flex justify-between items-center border-b pb-3 mb-3">
+                        <h4 class="font-semibold text-lg text-gray-800">S3 Batch Load (Daily)</h4>
+                        <span class="text-sm font-medium px-3 py-1 rounded-full bg-green-100 text-green-700">ACTIVE</span>
+                    </div>
+                    <p class="text-sm text-gray-600">Last successful load: 1 hour ago. Average file size: 10GB.</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-transformation" class="hidden w-full flex flex-col h-full bg-gray-50">
+            <div class="h-16 flex items-center px-8 border-b border-gray-200 bg-white">
+                <h2 class="text-xl font-bold text-gray-800 flex items-center gap-2"><i data-lucide="workflow" class="w-5 h-5 text-gray-500"></i> Data Transformation (Tasks)</h2>
+            </div>
+            <div class="p-8 space-y-4">
+                <div class="text-sm text-gray-600">Define and schedule your SQL-based data pipelines (Tasks).</div>
+                <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+                    <div class="flex justify-between items-center border-b pb-3 mb-3">
+                        <h4 class="font-semibold text-lg text-gray-800">AGGREGATE_SALES_TASK</h4>
+                        <span class="text-sm font-medium px-3 py-1 rounded-full bg-blue-100 text-blue-700">SCHEDULED</span>
+                    </div>
+                    <p class="text-sm text-gray-600">Runs daily at 02:00 UTC. Dependent on INGESTION_TASK.</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-monitoring" class="hidden w-full flex flex-col h-full bg-gray-50">
+            <div class="h-16 flex items-center px-8 border-b border-gray-200 bg-white">
+                <h2 class="text-xl font-bold text-gray-800 flex items-center gap-2"><i data-lucide="activity" class="w-5 h-5 text-gray-500"></i> Monitoring & Usage</h2>
+            </div>
+            <div class="p-8 space-y-4">
+                <div class="text-sm text-gray-600">View query history, compute utilisation, and credit consumption over time.</div>
+                <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+                    <h4 class="font-semibold text-lg text-gray-800 mb-2">Last 24 Hours Metrics</h4>
+                    <p class="text-sm text-gray-600">Total Queries Run: <span class="font-bold text-blue-600">4,120</span></p>
+                    <p class="text-sm text-gray-600">Credits Consumed: <span class="font-bold text-red-600">24.5</span></p>
+                    <p class="text-sm text-gray-600">Top User: ACCOUNTADMIN (60% of usage)</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-marketplace" class="hidden w-full flex flex-col h-full bg-gray-50">
+            <div class="h-16 flex items-center px-8 border-b border-gray-200 bg-white">
+                <h2 class="text-xl font-bold text-gray-800 flex items-center gap-2"><i data-lucide="store" class="w-5 h-5 text-gray-500"></i> Data Marketplace</h2>
+            </div>
+            <div class="p-8 space-y-6">
+                <div class="text-sm text-gray-600">Discover and procure third-party data sets directly into your SnowSlake account.</div>
+                
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="bg-white rounded-lg shadow-md border border-gray-200 p-4 hover:shadow-lg transition">
+                        <h4 class="font-semibold text-base text-gray-800 flex items-center gap-2"><i data-lucide="map" class="w-4 h-4 text-green-600"></i> Global Weather Data</h4>
+                        <p class="text-xs text-gray-500 mt-1">Provider: WeatherCorp</p>
+                        <p class="text-sm text-gray-700 mt-2">Real-time and historical weather data for 100,000+ locations.</p>
+                        <button class="mt-3 text-xs bg-gray-200 text-gray-800 px-3 py-1 rounded hover:bg-gray-300">Get Data</button>
+                    </div>
+                    <div class="bg-white rounded-lg shadow-md border border-gray-200 p-4 hover:shadow-lg transition">
+                        <h4 class="font-semibold text-base text-gray-800 flex items-center gap-2"><i data-lucide="trending-up" class="w-4 h-4 text-yellow-600"></i> Stock Market Tickers</h4>
+                        <p class="text-xs text-gray-500 mt-1">Provider: FinSight</p>
+                        <p class="text-sm text-gray-700 mt-2">Daily closing prices and trading volumes for all major indices.</p>
+                        <button class="mt-3 text-xs bg-gray-200 text-gray-800 px-3 py-1 rounded hover:bg-gray-300">View Details</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-data-sharing" class="hidden w-full flex flex-col h-full bg-gray-50">
+            <div class="h-16 flex items-center px-8 border-b border-gray-200 bg-white">
+                <h2 class="text-xl font-bold text-gray-800 flex items-center gap-2"><i data-lucide="share-2" class="w-5 h-5 text-gray-500"></i> Data Sharing</h2>
+            </div>
+            <div class="p-8 space-y-4">
+                <div class="text-sm text-gray-600">Manage data shares you provide to or consume from other accounts.</div>
+                <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+                    <h4 class="font-semibold text-lg text-gray-800 mb-2">Outbound Shares (1)</h4>
+                    <p class="text-sm text-gray-600">Share Name: <span class="font-medium">SALES_DEMO_SHARE</span> (Shared with Acme Corp)</p>
+                </div>
+                <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+                    <h4 class="font-semibold text-lg text-gray-800 mb-2">Inbound Shares (2)</h4>
+                    <p class="text-sm text-gray-600">Share Name: <span class="font-medium">WEATHER_DATA_FEED</span> (From WeatherCorp)</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-governance" class="hidden w-full flex flex-col h-full bg-gray-50">
+            <div class="h-16 flex items-center px-8 border-b border-gray-200 bg-white">
+                <h2 class="text-xl font-bold text-gray-800 flex items-center gap-2"><i data-lucide="shield-check" class="w-5 h-5 text-gray-500"></i> Governance & Security</h2>
+            </div>
+            <div class="p-8 space-y-4">
+                <div class="text-sm text-gray-600">Apply policies, masks, and tags to ensure data compliance and security.</div>
+                <div class="grid grid-cols-3 gap-4">
+                    <div class="p-4 bg-white rounded-lg shadow-sm border-l-4 border-blue-500">
+                        <div class="text-2xl font-bold text-gray-800">4</div>
+                        <div class="text-sm text-gray-600">Masking Policies</div>
+                    </div>
+                    <div class="p-4 bg-white rounded-lg shadow-sm border-l-4 border-green-500">
+                        <div class="text-2xl font-bold text-gray-800">20</div>
+                        <div class="text-sm text-gray-600">Active Tags</div>
+                    </div>
+                    <div class="p-4 bg-white rounded-lg shadow-sm border-l-4 border-yellow-500">
+                        <div class="text-2xl font-bold text-gray-800">1</div>
+                        <div class="text-sm text-gray-600">Row Access Policy</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-admin" class="hidden w-full flex flex-col h-full bg-gray-50">
+            <div class="h-16 flex items-center px-8 border-b border-gray-200 bg-white">
+                <h2 class="text-xl font-bold text-gray-800 flex items-center gap-2"><i data-lucide="settings" class="w-5 h-5 text-gray-500"></i> Admin Settings</h2>
+            </div>
+            <div class="p-8 space-y-4">
+                <div class="text-sm text-gray-600">Manage users, roles, resource monitors, and network policies.</div>
+                <div class="grid grid-cols-2 gap-4">
+                    <a href="#" class="p-4 bg-white rounded-lg shadow-sm border border-gray-200 hover:border-blue-400 transition flex items-center gap-3">
+                        <i data-lucide="users" class="w-5 h-5 text-blue-600"></i>
+                        <span class="font-medium text-gray-800">Users & Roles</span>
+                    </a>
+                    <a href="#" class="p-4 bg-white rounded-lg shadow-sm border border-gray-200 hover:border-blue-400 transition flex items-center gap-3">
+                        <i data-lucide="gauge" class="w-5 h-5 text-blue-600"></i>
+                        <span class="font-medium text-gray-800">Resource Monitors</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+    </div> <!-- END MAIN CONTENT CONTAINER -->
+
+
+    <script>
+        // --- GLOBAL STATE & CONFIG ---
+        // Initialize Icons
+        lucide.createIcons();
+
+        const initialCredits = 400;
+        let remainingCredits = initialCredits;
+        
+        let warehouses = [
+            { id: 'ANALYTICS_WH', name: 'ANALYTICS_WH', size: 'Small', status: 'Running', creditsPerHr: 2 },
+            { id: 'REPORTING_WH', name: 'REPORTING_WH', size: 'Medium', status: 'Suspended', creditsPerHr: 4 },
+        ];
+
+
+        // --- CORE UI/NAVIGATION FUNCTIONS ---
+
+        function switchView(viewName) {
+            // Map of all view IDs
+            const viewIds = [
+                'catalog', 'cortex', 'worksheet', 'compute', 
+                'projects', 'ingestion', 'transformation', 'monitoring', 
+                'marketplace', 'data-sharing', 'governance', 'admin'
+            ];
+            const views = {};
+            viewIds.forEach(id => views[id] = document.getElementById(`view-${id}`));
+
+            // Reset Styles
+            document.querySelectorAll('.sidebar-item').forEach(el => {
+                el.classList.remove('sidebar-item-active');
+            });
+            
+            // Hide all views
+            Object.values(views).forEach(view => view && view.classList.add('hidden'));
+
+            // Show the requested view
+            const selectedView = views[viewName];
+            if (selectedView) {
+                selectedView.classList.remove('hidden');
+            }
+
+            // Highlight the corresponding nav item
+            const navEl = document.querySelector(`[onclick="switchView('${viewName}')"]`);
+            if (navEl) {
+                navEl.classList.add('sidebar-item-active');
+            }
+            
+            if (viewName === 'compute') {
+                renderWarehouses(); // Ensure warehouses are rendered when viewing Compute
+            }
+        }
+
+        function fillPrompt(text) {
+            document.getElementById('chat-input').value = text;
+            document.getElementById('chat-input').focus();
+        }
+
+        // --- FEATURE 1: COMPUTE MANAGEMENT (Reused from previous version) ---
+
+        function updateCreditDisplay(usedCredits = 0) {
+            const creditText = document.getElementById('credit-text');
+            const creditBar = document.getElementById('credit-bar');
+            
+            if (usedCredits > 0) {
+                 remainingCredits = Math.max(0, remainingCredits - usedCredits);
+            }
+            
+            const percentage = (remainingCredits / initialCredits) * 100;
+            
+            creditText.innerHTML = `$${remainingCredits.toFixed(1)} <span class="font-normal text-gray-500">credits left</span>`;
+            creditBar.style.width = `${percentage}%`;
+            
+            // Highlight bar briefly if credits were used (simulating consumption)
+            if (usedCredits > 0) {
+                creditBar.classList.add('transition-all', 'duration-500');
+                creditBar.classList.remove('bg-blue-600');
+                creditBar.classList.add('bg-red-500');
+                setTimeout(() => {
+                    creditBar.classList.remove('bg-red-500');
+                    creditBar.classList.add('bg-blue-600');
+                }, 1000);
+            }
+        }
+        
+        function renderWarehouses() {
+            const list = document.getElementById('warehouse-list');
+            if (!list) return;
+            list.innerHTML = '';
+            
+            warehouses.forEach(wh => {
+                const isRunning = wh.status === 'Running';
+                const statusColor = isRunning ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600';
+                const buttonText = isRunning ? 'Suspend' : 'Resume';
+                const buttonColor = isRunning ? 'bg-red-500 hover:bg-red-600' : 'bg-green-500 hover:bg-green-600';
+                const icon = isRunning ? 'pause-circle' : 'play-circle';
+
+                const whHTML = `
+                    <div class="bg-white border border-gray-200 rounded-lg shadow-sm p-5 flex items-center justify-between">
+                        <div>
+                            <div class="flex items-center gap-2 mb-1">
+                                <i data-lucide="zap" class="w-5 h-5 text-blue-600"></i>
+                                <span class="font-bold text-lg text-gray-800">${wh.name}</span>
+                                <span class="text-xs font-medium px-2 py-0.5 rounded-full ${statusColor}">${wh.status.toUpperCase()}</span>
+                            </div>
+                            <p class="text-sm text-gray-600">Size: <span class="font-medium">${wh.size}</span> | Credits/Hr: <span class="font-medium">${wh.creditsPerHr.toFixed(1)}</span></p>
+                            <p class="text-xs text-gray-400 mt-1">Simulated compute cluster for query processing.</p>
+                        </div>
+                        <button onclick="toggleWarehouse('${wh.id}')" class="text-white text-sm font-semibold px-4 py-2 rounded-md transition ${buttonColor} flex items-center gap-2">
+                            <i data-lucide="${icon}" class="w-4 h-4"></i> ${buttonText}
+                        </button>
+                    </div>
+                `;
+                list.insertAdjacentHTML('beforeend', whHTML);
+            });
+            lucide.createIcons();
+        }
+
+        function toggleWarehouse(id) {
+            const wh = warehouses.find(w => w.id === id);
+            if (!wh) return;
+
+            if (wh.status === 'Running') {
+                wh.status = 'Suspended';
+            } else {
+                wh.status = 'Running';
+                // Simulate cost by resuming (small credit deduction for startup)
+                updateCreditDisplay(wh.creditsPerHr * 0.1); 
+            }
+            renderWarehouses();
+        }
+
+        // --- FEATURE 2: SQL WORKSHEET (Reused from previous version) ---
+
+        function runQuery() {
+            const editor = document.getElementById('sql-editor');
+            const resultsDiv = document.getElementById('query-results');
+            const queryTimeSpan = document.getElementById('query-time');
+            const query = editor.value.trim();
+
+            if (!query) {
+                resultsDiv.innerHTML = '<div class="text-red-500 p-4">Please enter a SQL query.</div>';
+                queryTimeSpan.textContent = 'Error';
+                return;
+            }
+
+            queryTimeSpan.textContent = '...';
+            resultsDiv.innerHTML = '<div class="text-center text-gray-500 mt-8"><i data-lucide="loader-2" class="w-5 h-5 animate-spin mx-auto text-blue-500"></i> Query running...</div>';
+            
+            // Simulate cost
+            updateCreditDisplay(0.5); // Fixed cost per query run simulation
+
+            setTimeout(() => {
+                let simulatedResultHTML = '';
+                const startTime = performance.now();
+                const upperQuery = query.toUpperCase();
+
+                if (upperQuery.includes('CUSTOMER') || upperQuery.includes('SELECT')) {
+                    simulatedResultHTML = `
+                        <div class="px-4">
+                            <div class="text-xs font-semibold text-gray-600 mb-2">Query Success: Retrieved 150,000 rows.</div>
+                            <div class="overflow-x-auto border border-gray-200 rounded-lg bg-white">
+                                <table class="w-full text-xs text-left">
+                                    <thead class="bg-gray-50 border-b border-gray-200 font-semibold text-gray-600">
+                                        <tr><th class="p-2">C_CUSTKEY</th><th class="p-2">C_NAME</th><th class="p-2">C_ADDRESS</th><th class="p-2">C_PHONE</th><th class="p-2">C_ACCTBAL</th></tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-gray-100">
+                                        <tr><td class="p-2">1</td><td class="p-2">Customer#000000001</td><td class="p-2">IVhzN</td><td class="p-2">20-451-248-8092</td><td class="p-2">10123.99</td></tr>
+                                        <tr><td class="p-2">2</td><td class="p-2">Customer#000000002</td><td class="p-2">XSTbF</td><td class="p-2">13-730-655-2401</td><td class="p-2">7311.96</td></tr>
+                                        <tr><td class="p-2">3</td><td class="p-2">Customer#000000003</td><td class="p-2">MGW</td><td class="p-2">17-573-892-7483</td><td class="p-2">1231.84</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    `;
+                } else if (upperQuery.includes('CREATE') || upperQuery.includes('INSERT') || upperQuery.includes('UPDATE')) {
+                    simulatedResultHTML = `
+                        <div class="px-4">
+                            <div class="text-xs font-semibold text-gray-600 mb-2">Statement executed successfully.</div>
+                            <div class="text-sm bg-green-50 text-green-700 p-3 rounded-md border border-green-200">
+                                SQL execution finished: Statement ran successfully. Rows affected: 1.
+                            </div>
+                        </div>
+                    `;
+                } else if (upperQuery.includes('DROP')) {
+                    simulatedResultHTML = `
+                        <div class="px-4">
+                            <div class="text-xs font-semibold text-gray-600 mb-2">Statement executed successfully.</div>
+                            <div class="text-sm bg-yellow-50 text-yellow-700 p-3 rounded-md border border-yellow-200">
+                                Object MY_OLD_TABLE successfully dropped. Data is now recoverable via Time Travel.
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    simulatedResultHTML = `
+                        <div class="px-4">
+                            <div class="text-xs font-semibold text-gray-600 mb-2">Query Error: Invalid or unsupported operation.</div>
+                            <div class="text-sm bg-red-50 text-red-700 p-3 rounded-md border border-red-200">
+                                Error Code 001003 (42000): SQL compilation error: Syntax error in command.
+                            </div>
+                        </div>
+                    `;
+                }
+
+                resultsDiv.innerHTML = simulatedResultHTML;
+                const endTime = performance.now();
+                queryTimeSpan.textContent = ((endTime - startTime) / 1000).toFixed(3);
+                lucide.createIcons();
+            }, 1000);
+        }
+
+        // --- FEATURE 3: CORTEX LLM ENHANCEMENT (Reused from previous version) ---
+
+        function sendMessage() {
+            const input = document.getElementById('chat-input');
+            const container = document.getElementById('chat-container');
+            const text = input.value.trim();
+            
+            if (!text) return;
+
+            // User Message
+            const userHTML = `
+                <div class="flex gap-4 max-w-3xl mx-auto justify-end msg-anim">
+                    <div class="flex-1 space-y-2 text-right">
+                        <div class="text-sm text-white bg-[#1068E2] px-4 py-3 rounded-lg shadow-sm inline-block text-left">
+                            ${text}
+                        </div>
+                    </div>
+                    <div class="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center text-gray-600 font-bold shrink-0 text-xs">LL</div>
+                </div>
+            `;
+            container.insertAdjacentHTML('beforeend', userHTML);
+            input.value = '';
+            container.scrollTop = container.scrollHeight;
+
+            // Show Loading
+            const indicator = document.getElementById('thinking-indicator');
+            indicator.style.opacity = '1';
+
+            // Simulate AI Response delay
+            setTimeout(() => {
+                indicator.style.opacity = '0';
+                
+                let responseContent = '';
+                const lowerText = text.toLowerCase();
+                
+                if (lowerText.includes('summarise') || lowerText.includes('summary')) {
+                    responseContent = `
+                        <p class="mb-2">I can use <code class="text-xs bg-gray-100 p-1 rounded font-mono">CORTEX.SUMMARIZE</code> to get that done. Here is the simulated SQL for your review and execution:</p>
+                        <div class="bg-gray-800 p-3 rounded-lg text-white font-mono text-xs overflow-x-auto">
+                            <pre class="whitespace-pre-wrap">SELECT SNOWFLAKE.CORTEX.SUMMARIZE(news_article_text)
+FROM COMPANY_DATA.PUBLIC.PRESS_RELEASES
+WHERE release_date = CURRENT_DATE();</pre>
+                        </div>
+                        <div class="mt-3 text-sm bg-blue-50 text-blue-700 p-3 rounded-md border border-blue-200">
+                            <span class="font-semibold">Simulated Output:</span> The latest press release confirms Q3 revenue exceeded expectations by 15%, driven primarily by cloud services expansion in the APAC region.
+                        </div>
+                    `;
+                } else if (lowerText.includes('translate')) {
+                    responseContent = `
+                        <p class="mb-2">The <code class="text-xs bg-gray-100 p-1 rounded font-mono">CORTEX.TRANSLATE</code> function handles multi-language data processing. See the sample query below:</p>
+                        <div class="bg-gray-800 p-3 rounded-lg text-white font-mono text-xs overflow-x-auto">
+                            <pre class="whitespace-pre-wrap">SELECT SNOWFLAKE.CORTEX.TRANSLATE(customer_comment, 'es', 'en')
+FROM CUSTOMER_DATA.PUBLIC.FEEDBACK
+WHERE comment_language = 'es';</pre>
+                        </div>
+                        <div class="mt-3 text-sm bg-blue-50 text-blue-700 p-3 rounded-md border border-blue-200">
+                            <span class="font-semibold">Simulated Output:</span> "I am happy with the delivery and quality of the new product."
+                        </div>
+                    `;
+                } else if (lowerText.includes('sentiment')) {
+                    responseContent = `
+                        <p class="mb-2">We can apply sentiment analysis using <code class="text-xs bg-gray-100 p-1 rounded font-mono">CORTEX.SENTIMENT</code> directly in your queries. For example:</p>
+                        <div class="bg-gray-800 p-3 rounded-lg text-white font-mono text-xs overflow-x-auto">
+                            <pre class="whitespace-pre-wrap">SELECT customer_id, SNOWFLAKE.CORTEX.SENTIMENT(review_text)
+FROM CUSTOMER_DATA.PUBLIC.PRODUCT_REVIEWS
+WHERE product_id = 402;</pre>
+                        </div>
+                        <div class="mt-3 text-sm bg-blue-50 text-blue-700 p-3 rounded-md border border-blue-200">
+                            <span class="font-semibold">Simulated Output:</span> The overall sentiment score for this product is 0.82 (Positive).
+                        </div>
+                    `;
+                } else if (lowerText.includes('customer')) {
+                    responseContent = `
+                        <p class="mb-2">Here are the top 5 customers by revenue for 2024 based on the <code class="text-xs bg-gray-100 p-1 rounded font-mono">ORDERS</code> table:</p>
+                        <div class="overflow-hidden border border-gray-200 rounded-lg mt-3 bg-white">
+                            <table class="w-full text-xs text-left">
+                                <thead class="bg-gray-50 border-b border-gray-200 font-semibold text-gray-600">
+                                    <tr><th class="p-2">Rank</th><th class="p-2">Customer Name</th><th class="p-2">Revenue</th><th class="p-2">Region</th></tr>
+                                </thead>
+                                <tbody class="divide-y divide-gray-100">
+                                    <tr><td class="p-2">1</td><td class="p-2 text-blue-600 font-medium">Acme Corp</td><td class="p-2">$1,240,000</td><td class="p-2">NA</td></tr>
+                                    <tr><td class="p-2">2</td><td class="p-2 text-blue-600 font-medium">Globex Inc</td><td class="p-2">$980,500</td><td class="p-2">EU</td></tr>
+                                    <tr><td class="p-2">3</td><td class="p-2 text-blue-600 font-medium">Soylent Corp</td><td class="p-2">$850,200</td><td class="p-2">NA</td></tr>
+                                    <tr><td class="p-2">4</td><td class="p-2 text-blue-600 font-medium">Initech</td><td class="p-2">$720,000</td><td class="p-2">APAC</td></tr>
+                                    <tr><td class="p-2">5</td><td class="p-2 text-blue-600 font-medium">Umbrella Corp</td><td class="p-2">$690,000</td><td class="p-2">EU</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="mt-3 flex gap-2">
+                             <button class="text-xs flex items-center gap-1 text-gray-500 hover:text-blue-600"><i data-lucide="bar-chart-2" class="w-3 h-3"></i> Visualize</button>
+                             <button class="text-xs flex items-center gap-1 text-gray-500 hover:text-blue-600"><i data-lucide="copy" class="w-3 h-3"></i> Copy SQL</button>
+                        </div>
+                    `;
+                } else if (lowerText.includes('sales') || lowerText.includes('forecast')) {
+                    responseContent = `
+                        <p>I've analysed the sales trends from Q1 and Q2. Based on the 12% MoM growth rate, here is the forecast for Q3:</p>
+                        <ul class="list-disc list-inside mt-2 text-gray-600 text-sm space-y-1">
+                            <li><strong>July:</strong> $450k <span class="text-green-600 text-xs">(+12%)</span></li>
+                            <li><strong>August:</strong> $504k <span class="text-green-600 text-xs">(+12%)</span></li>
+                            <li><strong>September:</strong> $565k <span class="text-green-600 text-xs">(+12%)</span></li>
+                        </ul>
+                        <p class="mt-2 text-xs text-gray-500">Confidence interval: 95%</p>
+                    `;
+                } else {
+                    responseContent = `I can help you analyse that data. Could you specify which table or database you'd like me to query? Try asking about <code class="text-xs bg-gray-100 p-1 rounded font-mono">CORTEX.SUMMARIZE</code> or <code class="text-xs bg-gray-100 p-1 rounded font-mono">CORTEX.TRANSLATE</code> for examples.`;
+                }
+
+                const aiHTML = `
+                    <div class="flex gap-4 max-w-3xl mx-auto msg-anim">
+                        <div class="w-8 h-8 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white shrink-0">
+                            <i data-lucide="bot" class="w-5 h-5"></i>
+                        </div>
+                        <div class="flex-1 space-y-2">
+                            <div class="font-semibold text-sm text-gray-900">Cortex Agent</div>
+                            <div class="text-sm text-gray-700 bg-white p-4 rounded-lg shadow-sm border border-gray-200">
+                                ${responseContent}
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                container.insertAdjacentHTML('beforeend', aiHTML);
+                lucide.createIcons(); // Re-init icons for new content
+                container.scrollTop = container.scrollHeight;
+
+            }, 1200);
+        }
+
+        // Enter key to send
+        document.getElementById('chat-input')?.addEventListener('keypress', function (e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+
+        // Run on page load
+        window.onload = function() {
+            lucide.createIcons();
+            updateCreditDisplay(0); // Initialize credit display
+            renderWarehouses(); // Initialize warehouses for the Compute view
+            
+            // Set default view to 'catalog'
+            switchView('catalog');
+        };
+    </script>
+</body>
+</html>
